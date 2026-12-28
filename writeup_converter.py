@@ -165,6 +165,7 @@ def create_contents(text, obsidian=False):
 
     headers = re.findall(r'(\#+ .*)', text)
 
+    used_anchors = set()
     for header in headers:
         level = header.count('#')
 
@@ -177,7 +178,14 @@ def create_contents(text, obsidian=False):
         if obsidian:
             header_link = "[[#" + header_content + "]]"
         else:
-            header_link = "[" + header_content + "](#" + header_content.lower().replace(" ", "-") + ")"
+            base = header_content.lower().replace(" ", "-")
+            anchor = base
+            suffix = 1
+            while anchor in used_anchors:
+                anchor = base + "-" + str(suffix)
+                suffix += 1
+            used_anchors.add(anchor)
+            header_link = "[" + header_content + "](#" + anchor + ")"
 
         contents += "\n"
         contents += "  " * (level - 1)
